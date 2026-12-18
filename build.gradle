@@ -139,6 +139,10 @@ subprojects {
         }
     }
 
+    shadow {
+        addShadowVariantIntoJavaComponent = false
+    }
+
     shadowJar {
         configurations = [project.configurations.shadowBundle]
         archiveClassifier = 'dev-shadow'
