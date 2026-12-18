@@ -8,8 +8,8 @@
     "SCsupercraft"
   ],
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "issues": "https://github.com/EngineMC/EngineCore/issues",
+    "sources": "https://github.com/EngineMC/EngineCore"
   },
   "license": "${mod_license}",
   "icon": "assets/engine/icon.png",
