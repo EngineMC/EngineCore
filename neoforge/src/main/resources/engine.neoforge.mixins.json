@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "dev.engine.core.impl.neoforge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "client.LoadingErrorScreenMixin"
+  ],
+  "mixins": [
+    "CommonModLoaderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

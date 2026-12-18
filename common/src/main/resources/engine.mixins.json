@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "dev.engine.core.impl.mixin",
+  "plugin": "dev.engine.core.impl.transformer.MixinConfigPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+  ],
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

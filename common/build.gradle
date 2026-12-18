@@ -1,0 +1,90 @@
+apply plugin: 'net.kyori.blossom'
+
+architectury {
+    common rootProject.enabled_platforms.split(',')
+}
+
+dependencies {
+    // We depend on Fabric Loader here to use the Fabric @Environment annotations,
+    // which get remapped to the correct annotations on each platform.
+    // Do NOT use other classes from Fabric Loader.
+    modCompileOnly "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+
+    api "org.apache.maven:maven-artifact:3.8.5"
+    api "net.jodah:typetools:0.6.3"
+
+    compileOnly "net.bytebuddy:byte-buddy:$rootProject.byte_buddy_version"
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            mod_id : rootProject.mod_id
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+
+tasks.named("ideaSyncTask") {
+    dependsOn generateModMetadata
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDir generateModMetadata
+        }
+
+        blossom.javaSources {
+            property("name", rootProject.mod_name)
+            property("id", rootProject.mod_id)
+            property("version", project.version.toString())
+            property("gitCommit", calculateGitHash() + (hasUnstaged() ? "-modified" : ""))
+        }
+    }
+}
+
+spotless {
+    format 'javaTemplates', {
+        // Target Files
+        target ('src/main/java-templates/**/*.java.peb')
+
+        // Configuration
+        trimTrailingWhitespace()
+        endWithNewline()
+        licenseHeaderFile(rootProject.file("HEADER"), 'package ')
+    }
+}
+
+jar {
+    manifest {
+        // Ensure loom remaps the common jar.
+        attributes("Fabric-Loom-Remap": "true")
+    }
+}
+
+String calculateGitHash() {
+    try {
+        ExecOutput output = providers.exec {
+            commandLine("git", "rev-parse", "HEAD")
+        }
+        return output.standardOutput.asText.get().trim()
+    } catch (Throwable ignored) {
+        return "unknown"
+    }
+}
+
+boolean hasUnstaged() {
+    try {
+        ExecOutput output = providers.exec {
+            commandLine("git", "status", "--porcelain")
+        }
+        String result = output.standardOutput.asText.get().replace("/M gradlew(\\.bat)?/", "").trim()
+        if (!result.isEmpty())
+            println("Found stageable results:\n ${result}\n")
+        return !result.isEmpty()
+    } catch (Throwable ignored) {
+        return false
+    }
+}

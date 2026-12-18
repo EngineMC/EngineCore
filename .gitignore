@@ -1,0 +1,43 @@
+# Gradle
+
+.gradle/
+**/build/
+out/
+classes/
+
+# Eeclipse
+
+*.launch
+
+# Idea
+
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Vscode
+
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+
+# MacOS
+
+*.DS_Store
+
+# Java
+
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+# Architectury
+**/.architectury-transformer/
+
+# Runs
+
+**/run/

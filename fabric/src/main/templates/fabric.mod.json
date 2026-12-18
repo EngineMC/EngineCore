@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "The core library mod within the Engine ecosystem that provides a simple mod loading system for mods using a multi-loader setup.",
+  "authors": [
+    "SCsupercraft"
+  ],
+  "contact": {
+    "homepage": "https://fabricmc.net/",
+    "sources": "https://github.com/FabricMC/fabric-example-mod"
+  },
+  "license": "${mod_license}",
+  "icon": "assets/engine/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "preLaunch": [
+      "dev.engine.core.impl.setup.fabric.PreLaunch"
+    ],
+    "modmenu": [
+      "dev.engine.core.impl.fabric.ModMenuSetup"
+    ]
+  },
+  "mixins": [
+    "engine.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21"
+  },
+  "suggests": {
+    "modmenu": ">=${modmenu_version}"
+  },
+  "breaks": {
+    "quilt_loader": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "badges": ["library"]
+    }
+  }
+}

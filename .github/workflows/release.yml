@@ -1,0 +1,16 @@
+name: Release
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  release:
+    uses: SCsupercraft/maven.scsupercraft.dev/.github/workflows/gradle-publish.yml@main
+    with:
+      java-version: 21
+      gradle_tasks: publish
+    secrets:
+      maven-repository-token: ${{ secrets.MAVEN_REPOSITORY_TOKEN }}

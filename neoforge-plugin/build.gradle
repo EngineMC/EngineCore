@@ -1,0 +1,38 @@
+architectury {
+    platformSetupLoomIde()
+    neoForge()
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentNeoForge.extendsFrom common
+}
+
+repositories {
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases'
+    }
+}
+
+dependencies {
+    neoForge "net.neoforged:neoforge:$rootProject.neoforge_version"
+
+    // Include the mod using Jar-in-Jar since plugins
+    // don't get given eventbuses or appear in the mod list.
+    // Plugins also can't access Minecraft's code, so the mod
+    // does the heavy lifting.
+    include(project(path: ':neoforge'))
+
+    // Also include the event bus.
+    include("dev.engine:bus:9.0.0")
+}
+
+// Don't publish the plugin.
+tasks.withType(PublishToMavenRepository).configureEach { it.enabled = false }
+tasks.withType(PublishToMavenLocal).configureEach { it.enabled = false }

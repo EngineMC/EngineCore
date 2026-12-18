@@ -1,0 +1,79 @@
+architectury {
+    platformSetupLoomIde()
+    fabric()
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentFabric.extendsFrom common
+}
+
+repositories {
+    maven {
+        name = "Terraformers"
+        url = "https://maven.terraformersmc.com/"
+    }
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+
+    // Fabric API
+    modLocalRuntime "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"
+
+    // Mod Menu
+    modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+    modLocalRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+    // Include the jar since unlike NeoForge, Fabric doesn't include it.
+    include api("org.apache.maven:maven-artifact:3.8.5")
+    include api("net.jodah:typetools:0.6.3")
+
+    include api("dev.engine:bus:9.0.0")
+
+    localRuntime "net.bytebuddy:byte-buddy:$rootProject.byte_buddy_version"
+    shadowBundle "net.bytebuddy:byte-buddy:$rootProject.byte_buddy_version"
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version     : rootProject.minecraft_version,
+            mod_id                : rootProject.mod_id,
+            mod_name              : rootProject.mod_name,
+            mod_license           : rootProject.mod_license,
+            mod_version           : project.version.toString(),
+            fabric_loader_version : rootProject.fabric_loader_version,
+            modmenu_version       : project.modmenu_version
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+
+sourceSets.main {
+    resources {
+        srcDir generateModMetadata
+    }
+}
+
+tasks.named("ideaSyncTask") {
+    dependsOn generateModMetadata
+}
+
+javadoc {
+    source += project(":common").sourceSets.main.allJava
+    classpath += project(":common").sourceSets.main.compileClasspath
+}
+
+sourcesJar {
+    from project(":common").sourceSets.main.allSource
+}
